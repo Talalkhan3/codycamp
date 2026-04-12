@@ -1,9 +1,14 @@
-import React from 'react'
+import { DocsCssLessonShell } from "@/components/docs-css-lesson-shell"
 
-const page = () => {
-  return (
-    <div>CSS</div>
-  )
+export default function Page() {
+    return (
+
+        <div className="space-y-2">
+            <h1 className="text-2xl font-semibold tracking-tight">CSS</h1>
+            <p className="text-muted-foreground">
+                Use the sidebar to browse CSS lessons.
+            </p>
+        </div>
+
+    )
 }
-
-export default page

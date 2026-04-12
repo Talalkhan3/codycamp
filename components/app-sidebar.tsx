@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 import { SearchForm } from "@/components/search-form"
 import { VersionSwitcher } from "@/components/version-switcher"
@@ -23,205 +25,39 @@ import {
 } from "@/components/ui/sidebar"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
-import { url } from "inspector"
+import {
+    docsHtmlNavMain,
+    docsHtmlVersions,
+    pathMatchesCurrent,
+} from "@/lib/docs-html-nav"
 
-// This is sample data.
 const data = {
-    versions: ["1.0.1", "1.1.0-alpha", "2.0.0-beta1"],
-    navMain: [
-        {
-            title: "Getting Started",
-            url: "#",
-            items: [
-                {
-                    title: "Introduction",
-                    url: "/docs/html/introduction",
-                },
-                {
-                    title: "Editor",
-                    url: "/docs/html/editor"
-                },
-                {
-                    title: "Elements",
-                    url: "/docs/html/elements"
-                },
-                {
-                    title: "Attributes",
-                    url: "/docs/html/attributes"
-                },
-                {
-                    title: "Headings",
-                    url: "/docs/html/headings"
-                },
-                {
-                    title: "Paragraphs",
-                    url: "/docs/html/paragraphs"
-                },
-                {
-                    title: "Styles",
-                    url: "/docs/html/styles"
-                },
-                {
-                    title: "Formatting",
-                    url: "/docs/html/formatting"
-                },
-                {
-                    title: "Quotations",
-                    url: "/docs/html/quotations"
-                },
-                {
-                    title: "Comments",
-                    url: "/docs/html/comments"
-                },
-                {
-                    title: "Colors",
-                    url: "/docs/html/colors"
-                },
-                {
-                    title: "CSS",
-                    url: "/docs/html/css"
-                },
-                {
-                    title: "Links",
-                    url: "/docs/html/links"
-                },
-                {
-                    title: "Images",
-                    url: "/docs/html/images"
-                },
-                {
-                    title: "Favicons",
-                    url: "/docs/html/favicons"
-                },
-                {
-                    title: "Page Titles",
-                    url: "/docs/html/page-titles"
-                },
-                {
-                    title: "Tables",
-                    url: "/docs/html/tables"
-                },
-                {
-                    title: "Lists",
-                    url: "/docs/html/lists"
-                },
-                {
-                    title: "Block and Inline Elements",
-                    url: "/docs/html/block-and-inline-elements"
-                },
-                {
-                    title: "Div",
-                    url: "/docs/html/div"
-                },
-                {
-                    title: "Classes",
-                    url: "/docs/html/classes"
-                },
-                {
-                    title: "IDs",
-                    url: "/docs/html/ids"
-                },
-                {
-                    title: "Buttons",
-                    url: "/docs/html/buttons"
-                },
-                {
-                    title: "Iframes",
-                    url: "/docs/html/iframes"
-                },
-                {
-                    title: "Javascript",
-                    url: "/docs/html/javascript"
-                },
-                {
-                    title: "File Paths",
-                    url: "/docs/html/file-paths"
-                },
-                {
-                    title: "Head",
-                    url: "/docs/html/head"
-                },
-                {
-                    title: "Layout",
-                    url: "/docs/html/layout"
-                },
-                {
-                    title: "Responsive",
-                    url: "/docs/html/responsive"
-                },
-                {
-                    title: "Computer Code",
-                    url: "/docs/html/computer-code"
-                },
-                {
-                    title: "Semantics",
-                    url: "/docs/html/semantics"
-                },
-                {
-                    title: "Style Guide",
-                    url: "/docs/html/style-guide"
-                },
-                {
-                    title: "Entities",
-                    url: "/docs/html/entities"
-                },
-                {
-                    title: "Symbols",
-                    url: "/docs/html/symbols"
-                },
-                {
-                    title: "Emojis",
-                    url: "/docs/html/emoji"
-                },
-                {
-                    title: "Charsets",
-                    url: "/docs/html/charset"
-                },
-                {
-                    title: "URL Examples",
-                    url: "/docs/html/url-examples"
-                },
-                {
-                    title: "HTML vs XHTML",
-                    url: "/docs/html/html-vs-xhtml"
-                }
-            ],
-        },
-        {
-            title: "Forms",
-            url: "/docs/html/forms",
-            items: [
-                {
-                    title: "Forms",
-                    url: "/docs/html/forms",
-                    isActive: false,
-                },
-                {
-                    title: "Form Elements",
-                    url: "/docs/html/form-elements",
-                },
-                {
-                    title: "Form Attributes",
-                    url: "/docs/html/form-attributes",
-                },
-                {
-                    title: "Input Types",
-                    url: "/docs/html/input-types",
-                },
-                {
-                    title: "Input Attributes",
-                    url: "/docs/html/input-attributes",
-                },
-                {
-                    title: "Input Form Attributes",
-                    url: "/docs/html/input-form-attributes",
-                }
-            ],
-        }
-    ],
+    versions: [...docsHtmlVersions],
+    navMain: docsHtmlNavMain,
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+    const pathname = usePathname()
+    const [query, setQuery] = React.useState("")
+    const normalizedQuery = query.trim().toLowerCase()
+    const filteredNav = React.useMemo(() => {
+        if (!normalizedQuery) return data.navMain
+        return data.navMain
+            .map((section) => {
+                const filteredItems = section.items.filter((subItem) =>
+                    subItem.title.toLowerCase().includes(normalizedQuery)
+                )
+                if (filteredItems.length > 0) {
+                    return { ...section, items: filteredItems }
+                }
+                if (section.title.toLowerCase().includes(normalizedQuery)) {
+                    return section
+                }
+                return null
+            })
+            .filter((section): section is (typeof data.navMain)[number] => section !== null)
+    }, [normalizedQuery])
+
     return (
         <Sidebar {...props}>
             <SidebarHeader>
@@ -229,11 +65,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     versions={data.versions}
                     defaultVersion={data.versions[0]}
                 />
-                <SearchForm />
+                <SearchForm value={query} onValueChange={setQuery} />
             </SidebarHeader>
             <SidebarContent className="gap-0">
                 {/* We create a collapsible SidebarGroup for each parent. */}
-                {data.navMain.map((item) => (
+                {filteredNav.map((item) => (
                     <Collapsible
                         key={item.title}
                         title={item.title}
@@ -253,10 +89,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                             <CollapsibleContent>
                                 <SidebarGroupContent>
                                     <SidebarMenu>
-                                        {item.items.map((item) => (
-                                            <SidebarMenuItem key={item.title}>
-                                                <SidebarMenuButton asChild isActive={item.isActive}>
-                                                    <a href={item.url}>{item.title}</a>
+                                        {item.items.map((subItem) => (
+                                            <SidebarMenuItem key={subItem.title}>
+                                                <SidebarMenuButton
+                                                    asChild
+                                                    isActive={pathMatchesCurrent(
+                                                        pathname,
+                                                        subItem.url
+                                                    )}
+                                                >
+                                                    <Link href={subItem.url}>
+                                                        {subItem.title}
+                                                    </Link>
                                                 </SidebarMenuButton>
                                             </SidebarMenuItem>
                                         ))}
